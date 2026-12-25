@@ -79,7 +79,7 @@ class ScreensTest {
     }
 
     @Test fun homeFull() { theme(ThemeMode.DARK); home(true); shot("home-full-dark")
-        rule.onNodeWithContentDescription("Alarm on").performClick(); shot("home-alarm-switched") }
+        rule.onNodeWithContentDescription("Next alarm").performClick(); shot("home-alarm-switched") }
     @Test fun homeEmpty() { theme(ThemeMode.DARK); home(false); shot("home-empty-dark") }
     @Test fun homeCustom() { theme(ThemeMode.DARK); val vm = MainViewModel(app); vm.editBands(List(32) { if (it % 5 < 3) 0.8f - it / 60f else 0.3f }); vm.finishEdit()
         show { AppRoot(vm, AlarmsViewModel(app), null, {}, {}, {}, {}) }; shot("home-custom-dark"); vm.applyPreset(Presets.default) }
@@ -97,7 +97,7 @@ class ScreensTest {
     private val alarm = Ringing(1, "Alarm", 10)
     @Test fun ringDark() { theme(ThemeMode.DARK); ring(alarm); shot("ring-dark")
         rule.onNodeWithContentDescription("Longer snooze").performClick()
-        rule.onNodeWithText("Snooze 15 min").assertExists(); shot("ring-plus") }
+        rule.onNodeWithText("Snooze 15\u00A0min").assertExists(); shot("ring-plus") }
     @Test fun ringLight() { theme(ThemeMode.LIGHT); ring(alarm); shot("ring-light") }
     @Test fun ringBlack() { theme(ThemeMode.DARK, black = true); ring(alarm); shot("ring-black") }
     @Test fun ringTimer() { theme(ThemeMode.DARK)

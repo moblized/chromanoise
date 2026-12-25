@@ -125,7 +125,7 @@ fun RingingScreen(
                     )
                 }
             }
-            Box(Modifier.fillMaxWidth().heightIn(min = 168.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 144.dp), contentAlignment = Alignment.Center) {
                 // A slow, soft glow in the theme's colour behind the clock.
                 Canvas(Modifier.matchParentSize()) {
                     val center = Offset(size.width / 2, size.height / 2)

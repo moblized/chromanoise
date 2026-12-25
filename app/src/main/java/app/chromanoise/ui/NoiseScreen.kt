@@ -521,7 +521,7 @@ private fun NextAlarmCard(
                     Switch(
                         checked = alarm.isOn,
                         onCheckedChange = { onToggle(alarm, it) },
-                        modifier = Modifier.semantics { contentDescription = "Alarm on" },
+                        modifier = Modifier.semantics { contentDescription = "Next alarm" },
                     )
                 }
             }
