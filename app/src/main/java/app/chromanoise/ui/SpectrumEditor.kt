@@ -175,13 +175,13 @@ private fun Density.plotArea(w: Float, h: Float) =
 private val FREQ_LABELS = listOf(100.0 to "100 Hz", 1_000.0 to "1 kHz", 10_000.0 to "10 kHz")
 
 /** Red for the deepest bass through to violet for the highest treble. Soft pastels on dark. */
-private val BAND_COLORS_DARK = List(BAND_COUNT) { Color.hsv(275f * it / (BAND_COUNT - 1), 0.5f, 1f) }
+internal val BAND_COLORS_DARK = List(BAND_COUNT) { Color.hsv(275f * it / (BAND_COUNT - 1), 0.5f, 1f) }
 
 /**
  * The same rainbow for the light theme, darkened until each colour stands out at least 3:1
  * against the light panel (yellows and greens need the most darkening).
  */
-private val BAND_COLORS_LIGHT = List(BAND_COUNT) {
+internal val BAND_COLORS_LIGHT = List(BAND_COUNT) {
     var c = Color.hsv(275f * it / (BAND_COUNT - 1), 0.8f, 1f)
     while (c.luminance() > 0.24f) c = Color(c.red * 0.94f, c.green * 0.94f, c.blue * 0.94f)
     c

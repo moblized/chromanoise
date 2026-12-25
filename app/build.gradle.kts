@@ -50,6 +50,10 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions.unitTests {
+        isIncludeAndroidResources = true
+        all { it.systemProperty("roborazzi.test.record", "true"); it.maxHeapSize = "3g" }
+    }
 }
 
 kotlin {
@@ -75,4 +79,10 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation(composeBom)
+    testImplementation("org.robolectric:robolectric:4.15.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.46.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.46.1")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

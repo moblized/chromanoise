@@ -73,6 +73,12 @@ object AppIcons {
         }
     }
 
+    val Minus: ImageVector = icon("Less") {
+        path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+            moveTo(5f, 12f); lineTo(19f, 12f)
+        }
+    }
+
     val Speaker: ImageVector = icon("Volume") {
         path(fill = SolidColor(Color.Black)) {
             moveTo(4f, 9f); lineTo(8f, 9f); lineTo(13f, 5f); lineTo(13f, 19f); lineTo(8f, 15f); lineTo(4f, 15f); close()
@@ -163,6 +169,27 @@ object AppIcons {
             arcTo(9f, 9f, 0f, true, true, 11.21f, 3f)
             arcTo(7f, 7f, 0f, false, false, 21f, 12.79f)
             close()
+        }
+    }
+
+    val Stop: ImageVector = icon("Stop") {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(8f, 5f); lineTo(16f, 5f)
+            arcTo(3f, 3f, 0f, false, true, 19f, 8f); lineTo(19f, 16f)
+            arcTo(3f, 3f, 0f, false, true, 16f, 19f); lineTo(8f, 19f)
+            arcTo(3f, 3f, 0f, false, true, 5f, 16f); lineTo(5f, 8f)
+            arcTo(3f, 3f, 0f, false, true, 8f, 5f); close()
+        }
+    }
+
+    val Phone: ImageVector = icon("Phone") {
+        path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(9f, 2f); lineTo(15f, 2f)
+            arcTo(2f, 2f, 0f, false, true, 17f, 4f); lineTo(17f, 20f)
+            arcTo(2f, 2f, 0f, false, true, 15f, 22f); lineTo(9f, 22f)
+            arcTo(2f, 2f, 0f, false, true, 7f, 20f); lineTo(7f, 4f)
+            arcTo(2f, 2f, 0f, false, true, 9f, 2f); close()
+            moveTo(11f, 18f); lineTo(13f, 18f)
         }
     }
 

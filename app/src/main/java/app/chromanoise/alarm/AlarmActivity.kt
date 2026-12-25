@@ -37,6 +37,7 @@ class AlarmActivity : ComponentActivity() {
                     RingingScreen(
                         ringing = r,
                         onSnooze = { AlarmRingService.snooze(this) },
+                        onSnoozeMinutes = { AlarmRingService.setSnoozeMinutes(this, it) },
                         onStop = { AlarmRingService.dismiss(this) },
                     )
                 }

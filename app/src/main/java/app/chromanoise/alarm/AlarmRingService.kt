@@ -1,5 +1,7 @@
 package app.chromanoise.alarm
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -50,6 +52,8 @@ class AlarmRingService : Service() {
     private var flip: FlipToSnooze? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private val giveUp = Runnable { silence() }
+    /** The ringing notification's text, kept so it can be re-posted when the snooze length changes. */
+    private var ringText = ""
 
     /** For a ring another app asked for: who asked, and what to send them when it's stopped here. */
     private var externalCaller: String? = null
@@ -66,6 +70,7 @@ class AlarmRingService : Service() {
             )
             ACTION_RING_EXTERNAL -> intent.extras?.let { ringExternal(it) } ?: stopIfIdle()
             ACTION_SNOOZE -> snooze()
+            ACTION_SNOOZE_CHANGED -> refreshNotification()
             ACTION_DISMISS -> finish()
             ACTION_DISMISS_EXTERNAL ->
                 if (externalCaller != null && externalCaller == intent.getStringExtra(ExternalAlarm.EXTRA_CALLER)) {
@@ -155,12 +160,8 @@ class AlarmRingService : Service() {
     private fun enterForeground(ringing: Ringing, text: String): Boolean {
         // Publish first, so the alarm screen has something to show the moment it opens.
         _ringing.value = ringing
-        val snoozeLabel = when {
-            !ringing.canSnooze -> null
-            ringing.isTimer -> "+1 min"
-            else -> "Snooze ${ringing.snoozeMinutes} min"
-        }
-        val notification = AlarmNotifications.ringing(this, ringing.label, text, snoozeLabel, overtimeSince = ringing.endedAt)
+        ringText = text
+        val notification = buildNotification(ringing)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(AlarmNotifications.RINGING_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -183,6 +184,22 @@ class AlarmRingService : Service() {
         wakeLock?.acquire(RING_LIMIT_MS + 60_000)
         releaseStartupWakeLock()
         return true
+    }
+
+    private fun buildNotification(ringing: Ringing, quiet: Boolean = false): Notification {
+        val snoozeLabel = when {
+            !ringing.canSnooze -> null
+            ringing.isTimer -> "+1 min"
+            else -> "Snooze ${ringing.snoozeMinutes} min"
+        }
+        return AlarmNotifications.ringing(this, ringing.label, ringText, snoozeLabel, overtimeSince = ringing.endedAt, quiet = quiet)
+    }
+
+    /** The snooze length changed on the alarm screen: update the notification's Snooze button to match. */
+    private fun refreshNotification() {
+        val r = _ringing.value ?: return stopIfIdle()
+        getSystemService(NotificationManager::class.java)
+            .notify(AlarmNotifications.RINGING_ID, buildNotification(r, quiet = true))
     }
 
     private fun startSound(sound: Alarm) {
@@ -254,6 +271,7 @@ class AlarmRingService : Service() {
     companion object {
         const val ACTION_SNOOZE = "app.chromanoise.alarm.SNOOZE"
         const val ACTION_DISMISS = "app.chromanoise.alarm.DISMISS"
+        private const val ACTION_SNOOZE_CHANGED = "app.chromanoise.alarm.SNOOZE_CHANGED"
         private const val ACTION_RING = "app.chromanoise.alarm.RING"
         private const val ACTION_RING_TIMER = "app.chromanoise.alarm.RING_TIMER"
         private const val ACTION_RING_EXTERNAL = "app.chromanoise.alarm.RING_EXTERNAL"
@@ -311,6 +329,17 @@ class AlarmRingService : Service() {
         }
 
         fun snooze(context: Context) = send(context, ACTION_SNOOZE)
+
+        /**
+         * − / + on the alarm screen: how long snoozing this ring will last, however it's snoozed
+         * (button, flip or notification). The alarm's own snooze length stays as it was set.
+         */
+        fun setSnoozeMinutes(context: Context, minutes: Int) {
+            val r = _ringing.value ?: return
+            if (r.isTimer || !r.canSnooze) return
+            _ringing.value = r.copy(snoozeMinutes = minutes.coerceIn(SnoozeLength.MIN, SnoozeLength.MAX))
+            send(context, ACTION_SNOOZE_CHANGED)
+        }
 
         fun dismiss(context: Context) = send(context, ACTION_DISMISS)
 

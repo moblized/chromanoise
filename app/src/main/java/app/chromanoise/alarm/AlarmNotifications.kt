@@ -48,6 +48,8 @@ object AlarmNotifications {
         /** Null for an alarm that can't be snoozed (one another app rang): only Stop. */
         snoozeLabel: String?,
         overtimeSince: Long? = null,
+        /** Re-posting an alarm that's already ringing: update it without alerting again. */
+        quiet: Boolean = false,
     ): Notification {
         ensureChannels(context)
         val screen = PendingIntent.getActivity(
@@ -66,6 +68,7 @@ object AlarmNotifications {
             .setShowWhen(false)
             .setContentIntent(screen)
             .setFullScreenIntent(screen, true)
+            .setOnlyAlertOnce(quiet)
 
         val snooze = snoozeLabel?.let {
             action(

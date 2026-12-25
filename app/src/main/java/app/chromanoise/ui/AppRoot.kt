@@ -25,7 +25,6 @@ import app.chromanoise.MainActivity.Companion.TAB_NOISE
 import app.chromanoise.MainActivity.Companion.TAB_STOPWATCH
 import app.chromanoise.MainActivity.Companion.TAB_TIMER
 import app.chromanoise.alarm.AlarmRingService
-import app.chromanoise.alarm.TimeFormat
 
 /**
  * Four tabs: Noise, Alarms, Timer, Stopwatch. A ringing alarm (or finished timer) takes over
@@ -54,8 +53,6 @@ fun AppRoot(
     val ringing by AlarmRingService.ringing.collectAsStateWithLifecycle()
     val editing by alarmsVm.editing.collectAsStateWithLifecycle()
     val alarms by alarmsVm.alarms.collectAsStateWithLifecycle()
-    rememberMinuteClock() // keeps "Today/Tomorrow" in the header current
-    val nextAlarm = alarms.filter { it.isOn }.mapNotNull { it.nextAt }.minOrNull()
 
     val r = ringing
     val e = editing
@@ -63,6 +60,7 @@ fun AppRoot(
         r != null -> RingingScreen(
             ringing = r,
             onSnooze = { AlarmRingService.snooze(context) },
+            onSnoozeMinutes = { AlarmRingService.setSnoozeMinutes(context, it) },
             onStop = { AlarmRingService.dismiss(context) },
         )
 
@@ -120,8 +118,16 @@ fun AppRoot(
                 )
                 else -> NoiseScreen(
                     vm = noiseVm,
-                    nextAlarm = nextAlarm?.let { TimeFormat.dayAndTime(context, it) },
-                    onAlarmClick = { tab = TAB_ALARMS },
+                    alarms = alarms,
+                    onAlarmToggle = { alarm, on ->
+                        val at = alarmsVm.setOn(alarm, on)
+                        if (on) {
+                            onAlarmSaved()
+                            if (at != null) toastRingsIn(context, at)
+                        }
+                    },
+                    onOpenAlarms = { tab = TAB_ALARMS },
+                    onNewAlarm = alarmsVm::newAlarm,
                     onOpenAppearance = { showAppearance = true },
                     onPlayPressed = onPlayPressed,
                     modifier = Modifier.padding(padding),
