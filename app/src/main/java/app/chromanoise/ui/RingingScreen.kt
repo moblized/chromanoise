@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +25,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -95,6 +97,7 @@ fun RingingScreen(
             .background(scheme.background)
             .safeDrawingPadding()
             .padding(horizontal = 16.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // The clock gets the room the buttons leave, so a small screen can't push Stop off the bottom.
         Column(
@@ -143,7 +146,7 @@ fun RingingScreen(
                     Text(
                         "−" + ClockText.clock(now - endedAt),
                         fontSize = 88.sp,
-                        fontWeight = FontWeight.ExtraLight,
+                        fontWeight = FontWeight.Light,
                         color = scheme.onBackground,
                         style = ClockDigits,
                         maxLines = 1,
@@ -152,7 +155,7 @@ fun RingingScreen(
                     Text(
                         time,
                         fontSize = 96.sp,
-                        fontWeight = FontWeight.ExtraLight,
+                        fontWeight = FontWeight.Light,
                         color = scheme.onBackground,
                         style = ClockDigits,
                         maxLines = 1,
@@ -170,11 +173,11 @@ fun RingingScreen(
                     }
                 }
             }
-            // Timers say which timer it was; alarms show their extra line, if any, and the date.
+            // Which timer it was, or the other app's message; your own alarms show the date.
             if (ringing.detail.isNotBlank()) {
                 Text(ringing.detail, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
             }
-            if (!ringing.isTimer) {
+            if (!ringing.isTimer && ringing.fromApp == null) {
                 Text(date, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
             }
             ringing.fromApp?.let {
@@ -254,12 +257,12 @@ private fun SnoozeCard(minutes: Int, ringsAt: String, onSnooze: () -> Unit, onMi
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    "Snooze $minutes min",
+                    "Snooze ${"$minutes min".unbroken()}",
                     style = MaterialTheme.typography.titleLarge.merge(ClockDigits),
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    "Rings again at $ringsAt",
+                    "Rings again at ${ringsAt.unbroken()}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -275,7 +278,18 @@ private fun SnoozeCard(minutes: Int, ringsAt: String, onSnooze: () -> Unit, onMi
 /** Big enough to hit half asleep. */
 @Composable
 private fun StepButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, enabled = enabled, shape = CircleShape, modifier = Modifier.size(64.dp)) {
+    val scheme = MaterialTheme.colorScheme
+    OutlinedIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        colors = IconButtonDefaults.outlinedIconButtonColors(
+            containerColor = scheme.primaryContainer,
+            contentColor = scheme.onPrimaryContainer,
+        ),
+        border = BorderStroke(1.dp, if (enabled) scheme.primary.copy(alpha = 0.5f) else scheme.outlineVariant),
+        modifier = Modifier.size(64.dp),
+    ) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(28.dp))
     }
 }

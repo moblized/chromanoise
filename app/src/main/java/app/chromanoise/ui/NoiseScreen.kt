@@ -122,7 +122,6 @@ fun NoiseScreen(
     val playing by vm.isPlaying.collectAsStateWithLifecycle()
     val active by vm.isActive.collectAsStateWithLifecycle()
     val timerEndsAt by vm.timerEndsAt.collectAsStateWithLifecycle()
-    val timerChoice by vm.timerChoice.collectAsStateWithLifecycle()
     val playingName by vm.playingName.collectAsStateWithLifecycle()
 
     // While playing, show what's really playing: the bedside charger may have started another sound.
@@ -161,8 +160,8 @@ fun NoiseScreen(
             modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Header(onOpenAppearance)
             NowPlayingCard(
@@ -184,7 +183,6 @@ fun NoiseScreen(
             ) {
                 SleepTimerCard(
                     endsAt = timerEndsAt,
-                    choice = timerChoice,
                     onPick = vm::setTimer,
                     onExtend = vm::extendTimer,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -275,7 +273,10 @@ private fun NowPlayingCard(
         contentColor = onCard,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -315,7 +316,7 @@ private fun NowPlayingCard(
                 lit = playing || active,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(48.dp)
                     .clickable(onClickLabel = "Shape the sound", onClick = onShape),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -384,16 +385,16 @@ private fun CardLabel(text: String) {
 @Composable
 private fun SleepTimerCard(
     endsAt: Long?,
-    choice: Int?,
     onPick: (Int?) -> Unit,
     onExtend: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val remaining = rememberCountdown(endsAt)
     var menu by remember { mutableStateOf(false) }
     Box(modifier) {
         HomeCard(onClick = { menu = true }, modifier = Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.fillMaxSize().padding(CardPadding), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 CardLabel("Sleep timer")
                 Text(
                     if (endsAt == null) "Off" else formatRemaining(remaining),
@@ -402,30 +403,17 @@ private fun SleepTimerCard(
                     style = Tabular,
                     maxLines = 1,
                 )
-                Text(
-                    when {
-                        endsAt == null -> "Tap for more lengths"
-                        choice != null -> "left of ${timerText(choice)}"
-                        else -> "left"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                CardNote(if (endsAt == null) "Tap for more lengths" else "Stops at ${TimeFormat.time(context, endsAt)}")
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val pad = PaddingValues(horizontal = 4.dp)
+                    // The left label is the longer one, so it gets more of the width (large text sizes).
+                    val none = PaddingValues(0.dp)
                     if (endsAt == null) {
-                        FilledTonalButton(onClick = { onPick(30) }, contentPadding = pad, modifier = Modifier.weight(1f)) {
-                            Text("30 min", maxLines = 1)
-                        }
-                        FilledTonalButton(onClick = { onPick(60) }, contentPadding = pad, modifier = Modifier.weight(1f)) {
-                            Text("1 h", maxLines = 1)
-                        }
+                        CardButton("30 min", Modifier.weight(1.35f)) { onPick(30) }
+                        CardButton("1 h", Modifier.weight(1f)) { onPick(60) }
                     } else {
-                        FilledTonalButton(onClick = { onExtend(15) }, contentPadding = pad, modifier = Modifier.weight(1f)) {
-                            Text("+15 min", maxLines = 1)
-                        }
-                        OutlinedButton(onClick = { onPick(null) }, contentPadding = pad, modifier = Modifier.weight(1f)) {
+                        CardButton("+15 min", Modifier.weight(1.35f)) { onExtend(15) }
+                        OutlinedButton(onClick = { onPick(null) }, contentPadding = none, modifier = Modifier.weight(1f)) {
                             Text("Off", maxLines = 1)
                         }
                     }
@@ -441,6 +429,38 @@ private fun SleepTimerCard(
     }
 }
 
+private val CardPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 8.dp)
+
+/** Small grey line on a card, spaced tightly enough to stay on one line. */
+@Composable
+private fun CardNote(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        letterSpacing = 0.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun CardButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    FilledTonalButton(
+        onClick = onClick,
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = scheme.primaryContainer,
+            contentColor = scheme.onPrimaryContainer,
+        ),
+        contentPadding = PaddingValues(0.dp),
+        modifier = modifier,
+    ) { Text(text, maxLines = 1) }
+}
+
+/** Keeps "17 h 1 min" or "7:30 AM" together when a line wraps. */
+internal fun String.unbroken(): String = replace(' ', '\u00A0')
+
 private fun timerText(minutes: Int) = if (minutes < 60) "$minutes min" else "${minutes / 60} h"
 
 @Composable
@@ -454,17 +474,13 @@ private fun NextAlarmCard(
     val context = LocalContext.current
     val now = rememberMinuteClock()
     HomeCard(onClick = if (alarm == null) onNew else onOpen, modifier = modifier) {
-        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.fillMaxSize().padding(CardPadding), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             CardLabel("Next alarm")
             if (alarm == null) {
                 Text("None", fontSize = 32.sp, fontWeight = FontWeight.Light, maxLines = 1)
-                Text(
-                    "No alarms on",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                CardNote("No alarms on")
                 Spacer(Modifier.weight(1f))
-                FilledTonalButton(onClick = onNew, modifier = Modifier.fillMaxWidth()) { Text("New alarm", maxLines = 1) }
+                CardButton("New alarm", Modifier.fillMaxWidth(), onNew)
             } else {
                 val (time, suffix) = TimeFormat.timeParts(context, alarm.hour, alarm.minute)
                 val faded = if (alarm.isOn) 1f else 0.6f
@@ -488,16 +504,12 @@ private fun NextAlarmCard(
                 }
                 val at = alarm.nextAt
                 val snoozed = alarm.snoozedUntil
-                Text(
+                CardNote(
                     when {
-                        snoozed != null -> "Snoozed until ${TimeFormat.time(context, snoozed)}"
-                        alarm.isOn && at != null -> "${TimeFormat.day(at)} · in ${AlarmText.duration(at - now)}"
+                        snoozed != null -> "Snoozed until ${TimeFormat.time(context, snoozed).unbroken()}"
+                        alarm.isOn && at != null -> "${TimeFormat.day(at)} · ${"in ${AlarmText.duration(at - now)}".unbroken()}"
                         else -> AlarmText.describeDays(alarm.days, Locale.getDefault())
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -525,24 +537,16 @@ private fun BedsideCard(onOpenSettings: () -> Unit) {
     val s by store.settings.collectAsStateWithLifecycle()
     HomeCard(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             IconBadge(AppIcons.Moon)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("Bedside charger", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    bedsideText(context, s),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                CardNote(bedsideText(context, s))
                 if (s.scheduleEnabled) {
-                    Text(
-                        "Also starts every night at ${TimeFormat.time(context, s.hour, s.minute)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    CardNote("Also every night at ${TimeFormat.time(context, s.hour, s.minute).unbroken()}")
                 }
             }
             Switch(
@@ -560,12 +564,12 @@ private fun BedsideCard(onOpenSettings: () -> Unit) {
 }
 
 private fun bedsideText(context: Context, s: TriggerSettings): String {
+    if (!s.chargerEnabled) return "Start noise when the phone goes on the wireless charger"
     val sound = s.preset.ifBlank { "your last sound" }
-    if (!s.chargerEnabled) return "Off · starts $sound when you put the phone on your wireless charger"
-    val window = if (s.chargerNightOnly) {
-        ", ${TimeFormat.time(context, s.nightFrom / 60, s.nightFrom % 60)} – ${TimeFormat.time(context, s.nightTo / 60, s.nightTo % 60)}"
-    } else ""
-    return "Starts $sound when you charge wirelessly$window"
+    if (!s.chargerNightOnly) return "Plays $sound, day and night"
+    val from = TimeFormat.time(context, s.nightFrom / 60, s.nightFrom % 60).unbroken()
+    val to = TimeFormat.time(context, s.nightTo / 60, s.nightTo % 60).unbroken()
+    return "Plays $sound, $from\u00A0– $to"
 }
 
 @Composable
@@ -597,10 +601,13 @@ private fun SoundsSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onSave) {
-                Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("Save current")
+            // Only a sound you've shaped yourself has anything new to save.
+            if (selected == MainViewModel.CUSTOM) {
+                TextButton(onClick = onSave) {
+                    Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Save this sound")
+                }
             }
         }
         (Presets.builtIn + saved).chunked(3).forEach { row ->
@@ -703,7 +710,7 @@ private fun ShapeScreen(
             }
         }
         Text(
-            "Drag across the bars. Low pitches are on the left, high on the right.",
+            "Drag across the bars. Bass is left, treble is right.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -725,7 +732,7 @@ private fun ShapeScreen(
                     contentDescription = if (playing) "Stop" else "Play",
                 )
             }
-            OutlinedButton(onClick = onSave, modifier = Modifier.weight(1f).height(52.dp)) { Text("Save as sound") }
+            OutlinedButton(onClick = onSave, modifier = Modifier.weight(1f).height(52.dp)) { Text("Save") }
             Button(onClick = onDone, modifier = Modifier.weight(1f).height(52.dp)) { Text("Done") }
         }
     }

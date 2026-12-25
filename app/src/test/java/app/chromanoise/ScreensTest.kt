@@ -10,6 +10,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.chromanoise.alarm.Alarm
+import app.chromanoise.alarm.AlarmStore
+import app.chromanoise.audio.Presets
+import app.chromanoise.data.TriggerSettings
 import app.chromanoise.alarm.Ringing
 import app.chromanoise.alarm.SnoozeLength
 import app.chromanoise.audio.NoiseEngine
@@ -66,6 +69,11 @@ class ScreensTest {
             TriggerStore.get(app).update { it.copy(chargerEnabled = true, preset = "Pink", scheduleEnabled = true) }
             NoiseEngine.setTimer(60)
             playing(true)
+        } else {
+            val store = AlarmStore.get(app)
+            store.alarms.value.toList().forEach { store.delete(it.id) }
+            TriggerStore.get(app).update { TriggerSettings() }
+            vm.applyPreset(Presets.default)
         }
         show { AppRoot(vm, alarms, null, {}, {}, {}, {}) }
     }
@@ -73,6 +81,8 @@ class ScreensTest {
     @Test fun homeFull() { theme(ThemeMode.DARK); home(true); shot("home-full-dark")
         rule.onNodeWithContentDescription("Alarm on").performClick(); shot("home-alarm-switched") }
     @Test fun homeEmpty() { theme(ThemeMode.DARK); home(false); shot("home-empty-dark") }
+    @Test fun homeCustom() { theme(ThemeMode.DARK); val vm = MainViewModel(app); vm.editBands(List(32) { if (it % 5 < 3) 0.8f - it / 60f else 0.3f }); vm.finishEdit()
+        show { AppRoot(vm, AlarmsViewModel(app), null, {}, {}, {}, {}) }; shot("home-custom-dark"); vm.applyPreset(Presets.default) }
     @Test fun homeLight() { theme(ThemeMode.LIGHT); home(true); shot("home-full-light") }
     @Test fun homeBlack() { theme(ThemeMode.DARK, black = true); home(true); shot("home-full-black") }
     @Test @Config(qualifiers = "w360dp-h640dp-night-xhdpi", fontScale = 1.3f)
