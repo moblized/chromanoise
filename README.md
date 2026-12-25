@@ -6,7 +6,8 @@ A white/colored noise app for Android in the spirit of Chroma Doze: you **draw t
 
 ## Features
 
-- **Draw-your-own spectrum** — 32 bars from 20 Hz (left, red) to 20 kHz (right, violet). Drag anywhere; drag a bar to the very bottom to silence it.
+- **Everything for tonight on one screen** — what's playing, the sleep timer, your next alarm and the bedside charger, each on its own card.
+- **Draw-your-own spectrum** (tap **Shape**) — 32 bars from 20 Hz (left, red) to 20 kHz (right, violet). Drag anywhere; drag a bar to the very bottom to silence it.
 - **Color presets** — White, Pink, Brown, Grey, Blue, Violet, each with the textbook slope (checked by the unit tests).
 - **Save your own** sounds, and delete them (tap a saved one, then its ✕).
 - **Stereo** — left and right are independent noise, so it sounds wide on headphones.
@@ -18,7 +19,7 @@ A white/colored noise app for Android in the spirit of Chroma Doze: you **draw t
 ### Alarm clock (Alarms tab)
 
 - **Alarms** with repeat days (or once), a label, and a snooze length (5–20 min).
-- **Rings over the lock screen** with big Stop / Snooze buttons, and wakes the screen.
+- **Rings over the lock screen** with big Stop / Snooze buttons, and wakes the screen. **−** and **+** on the Snooze card change how long this snooze lasts (1–60 min).
 - **Wakes you from the noise:** if noise is playing, it fades out as the alarm starts.
 - **Gentle wake:** fades in from quiet to full over a minute (switch off for full volume straight away).
 - **Sound:** built-in *Soft chimes* (synthesized, so it can't go missing), any of your phone's alarm sounds, or **no sound (vibrate only)**. If a phone sound fails to play, it falls back to the chimes.
@@ -96,7 +97,8 @@ Note: the app uses the `USE_EXACT_ALARM` permission, which is fine for personal 
 
 ## Auto-start
 
-The **moon button** in the Noise screen header opens **Auto-start**: what the nightly start
+The **Bedside charger** card on the Noise screen has the on/off switch; tap the card to open
+**Auto-start**: what the nightly start
 and the bedside wireless charger play, and when:
 
 - **Play** — a preset (or "Last used").

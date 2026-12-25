@@ -239,7 +239,7 @@ private fun Label(text: String) {
 private fun timeText(context: Context, minutes: Int) = TimeFormat.time(context, minutes / 60, minutes % 60)
 
 /** True when Android's battery saver won't put the app to sleep (Samsung: Battery → Unrestricted). */
-private fun isUnrestricted(context: Context): Boolean =
+internal fun isUnrestricted(context: Context): Boolean =
     context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 
 @SuppressLint("BatteryLife") // a bedside watcher that must keep running overnight is the intended use

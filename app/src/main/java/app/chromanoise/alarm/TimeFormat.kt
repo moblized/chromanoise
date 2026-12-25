@@ -38,15 +38,25 @@ object TimeFormat {
     }
 
     /** "Today 7:30 AM", "Tomorrow 7:30 AM" or "Sat 7:30 AM". */
-    fun dayAndTime(context: Context, millis: Long): String {
+    fun dayAndTime(context: Context, millis: Long): String = "${day(millis)} ${time(context, millis)}"
+
+    /** "Today", "Tomorrow" or "Sat". */
+    fun day(millis: Long): String {
         val zone = ZoneId.systemDefault()
         val date = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
         val today = LocalDate.now(zone)
-        val day = when (date) {
+        return when (date) {
             today -> "Today"
             today.plusDays(1) -> "Tomorrow"
             else -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
         }
-        return "$day ${time(context, millis)}"
+    }
+
+    /** "Friday, December 25", in the phone's language and date order. */
+    fun longDate(millis: Long): String {
+        val locale = Locale.getDefault()
+        val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd")
+        return Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern(pattern, locale))
     }
 }

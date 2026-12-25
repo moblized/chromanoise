@@ -229,12 +229,23 @@ object NoiseEngine {
 
     /** Fade out so the sound is gone exactly [minutes] from now. null or 0 cancels. */
     fun setTimer(minutes: Int?) {
-        mainHandler.removeCallbacks(timerRunnable)
         if (minutes == null || minutes <= 0) {
+            mainHandler.removeCallbacks(timerRunnable)
             _timerEndsAt.value = null
             return
         }
-        val totalMs = minutes * 60_000L
+        setTimerMillis(minutes * 60_000L)
+    }
+
+    /** Adds [minutes] to the running sleep timer, or starts one that long if none is running. */
+    fun extendTimer(minutes: Int) {
+        val now = System.currentTimeMillis()
+        val left = _timerEndsAt.value?.let { it - now }?.takeIf { it > 0 } ?: 0L
+        setTimerMillis(left + minutes * 60_000L)
+    }
+
+    private fun setTimerMillis(totalMs: Long) {
+        mainHandler.removeCallbacks(timerRunnable)
         _timerEndsAt.value = System.currentTimeMillis() + totalMs
         mainHandler.postDelayed(timerRunnable, maxOf(0L, totalMs - TIMER_FADE_MS))
     }

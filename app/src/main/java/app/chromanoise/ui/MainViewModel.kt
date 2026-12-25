@@ -26,13 +26,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _savedPresets = MutableStateFlow(prefs.savedPresets)
     val savedPresets: StateFlow<List<Preset>> = _savedPresets.asStateFlow()
 
-    private val _timerChoice = MutableStateFlow<Int?>(null)
-    /** The last sleep-timer length picked, in minutes (only meaningful while a timer runs). */
-    val timerChoice: StateFlow<Int?> = _timerChoice.asStateFlow()
-
     val isPlaying: StateFlow<Boolean> = NoiseEngine.isPlaying
     val isActive: StateFlow<Boolean> = NoiseEngine.isActive
     val timerEndsAt: StateFlow<Long?> = NoiseEngine.timerEndsAt
+    /** The sound actually playing; an auto-start can play a different one from [presetName]. */
+    val playingName: StateFlow<String> = NoiseEngine.label
 
     init {
         NoiseEngine.setSpectrum(_bands.value.toFloatArray())
@@ -94,9 +92,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Picking a timer also starts the noise if it isn't playing — there'd be nothing to time otherwise. */
     fun setTimer(minutes: Int?) {
-        _timerChoice.value = minutes
         if (minutes != null && !isPlaying.value) NoisePlaybackService.play(getApplication<Application>())
         NoiseEngine.setTimer(minutes)
+    }
+
+    /** "+15 min" on the sleep timer card: adds to the time left (and starts the noise if needed). */
+    fun extendTimer(minutes: Int) {
+        if (!isPlaying.value) NoisePlaybackService.play(getApplication<Application>())
+        NoiseEngine.extendTimer(minutes)
     }
 
     companion object {
