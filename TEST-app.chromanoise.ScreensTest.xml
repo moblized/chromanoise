@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.chromanoise.ScreensTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T16:10:20.558Z" hostname="runnervmee2he" time="35.834">
+  <properties/>
+  <testcase name="ringSmallBigText" classname="app.chromanoise.ScreensTest" time="24.982"/>
+  <testcase name="ringDark" classname="app.chromanoise.ScreensTest" time="1.37"/>
+  <testcase name="homeFull" classname="app.chromanoise.ScreensTest" time="2.091"/>
+  <testcase name="shape" classname="app.chromanoise.ScreensTest" time="1.374"/>
+  <testcase name="homeSmallBigText" classname="app.chromanoise.ScreensTest" time="0.821"/>
+  <testcase name="ringBlack" classname="app.chromanoise.ScreensTest" time="0.482"/>
+  <testcase name="ringLight" classname="app.chromanoise.ScreensTest" time="0.476"/>
+  <testcase name="ringOther" classname="app.chromanoise.ScreensTest" time="0.616"/>
+  <testcase name="ringTimer" classname="app.chromanoise.ScreensTest" time="0.72"/>
+  <testcase name="homeCustom" classname="app.chromanoise.ScreensTest" time="0.691"/>
+  <testcase name="homeBlack" classname="app.chromanoise.ScreensTest" time="0.807"/>
+  <testcase name="homeEmpty" classname="app.chromanoise.ScreensTest" time="0.693"/>
+  <testcase name="homeLight" classname="app.chromanoise.ScreensTest" time="0.708"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

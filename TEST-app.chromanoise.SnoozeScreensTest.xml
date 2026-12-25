@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.chromanoise.SnoozeScreensTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T16:10:56.550Z" hostname="runnervmee2he" time="6.971">
+  <properties/>
+  <testcase name="plusChangesThisSnoozeOnly" classname="app.chromanoise.SnoozeScreensTest" time="6.971"/>
+  <system-out><![CDATA[before: [Snooze 10 min, Stop]
+after: [Snooze 20 min, Stop]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
